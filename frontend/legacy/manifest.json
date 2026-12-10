@@ -1,0 +1,16 @@
+{
+    "name": "Gestor de Turnos",
+    "short_name": "Turnos",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#fafafa",
+    "theme_color": "#fafafa",
+    "icons": [
+        {
+            "src": "/favicon.svg?v=20261115-2",
+            "sizes": "any",
+            "type": "image/svg+xml",
+            "purpose": "any"
+        }
+    ]
+}

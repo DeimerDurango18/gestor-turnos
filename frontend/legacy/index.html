@@ -1,0 +1,1601 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#fafafa" />
+    <meta name="description" content="Aplicación web para administrar turnos rotativos y planeación de hasta 90 días de personal operativo" />
+    <meta name="author" content="Gestor de Turnos">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="Gestor de Turnos">
+    <meta property="og:description" content="Aplicación web para administrar turnos rotativos y planeación de personal operativo">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://gestor-turnos.example.com">
+    <meta property="og:image" content="/favicon.svg">
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:title" content="Gestor de Turnos">
+    <meta property="twitter:description" content="Aplicación web para administrar turnos rotativos">
+    <title>Gestor de Turnos</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261115-2" />
+    <link rel="apple-touch-icon" href="/favicon.svg?v=20261115-2">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="stylesheet" href="/estilos.css?v=20261119-11" />
+    <link rel="stylesheet" href="/tema.css?v=20261119-11" />
+  </head>
+  <body>
+    <button
+      class="theme-toggle login-theme-toggle"
+      type="button"
+      aria-label="Cambiar a modo oscuro"
+      aria-pressed="false"
+    >
+      <span class="theme-icon" aria-hidden="true">◐</span
+      ><span class="theme-label">Oscuro</span>
+    </button>
+    <div id="loginView" class="login-shell">
+      <div class="login-card">
+        <div class="brand-mark">GT</div>
+        <p class="eyebrow">Gestión de personal</p>
+        <h1>Gestor de turnos</h1>
+        <p class="muted">
+          Planea jornadas, controla ausencias y publica turnos con una vista
+          clara para operación.
+        </p>
+        <form id="loginForm" class="stack">
+          <label>
+            <span class="login-label">Usuario</span>
+            <input
+              name="username"
+              autocomplete="username"
+              required
+              placeholder="Tu usuario"
+            />
+          </label>
+          <label>
+            <span class="login-label">Contraseña</span>
+            <input
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+              placeholder="Tu contraseña"
+            />
+          </label>
+          <button class="primary full" type="submit">Ingresar</button>
+          <button class="link-button" id="forgotPasswordBtn" type="button">
+            ¿Olvidaste tu contraseña?
+          </button>
+          <p id="loginError" class="error"></p>
+        </form>
+      </div>
+    </div>
+
+    <dialog id="passwordResetDialog">
+      <form id="passwordResetForm" class="dialog-form">
+        <div class="dialog-head">
+          <h3>Recuperar contraseña</h3>
+          <button
+            class="icon-btn"
+            id="closePasswordResetBtn"
+            type="button"
+            aria-label="Cerrar"
+          >
+            ×
+          </button>
+        </div>
+        <p id="passwordResetHelp" class="muted">
+          Escribe tu usuario, correo o celular registrado. Enviaremos un código
+          de 6 dígitos al contacto que tengas registrado.
+        </p>
+        <label id="passwordResetIdentifierWrap"
+          >Usuario, correo o celular<input
+            name="identifier"
+            autocomplete="username"
+            required
+            placeholder="Ej.: admin, correo@empresa.com o +1-202-555-0101"
+        /></label>
+        <div id="passwordResetCodeFields" class="stack hidden">
+          <p id="passwordResetDestination" class="info-box"></p>
+          <label
+            >Código de 6 dígitos<input
+              name="code"
+              inputmode="numeric"
+              maxlength="6"
+              autocomplete="one-time-code"
+              placeholder="000000"
+          /></label>
+          <label
+            >Nueva contraseña<input
+              name="newPassword"
+              type="password"
+              minlength="8"
+              autocomplete="new-password"
+              placeholder="Mínimo 8 caracteres"
+          /></label>
+          <label
+            >Confirmar contraseña<input
+              name="confirmPassword"
+              type="password"
+              minlength="8"
+              autocomplete="new-password"
+              placeholder="Repite la contraseña"
+          /></label>
+        </div>
+        <p id="passwordResetMessage" class="error"></p>
+        <div class="dialog-actions">
+          <button class="secondary" id="passwordResetCancelBtn" type="button">
+            Cancelar
+          </button>
+          <button class="primary" id="passwordResetSubmitBtn" type="submit">
+            Enviar código
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="appView" class="app-shell hidden">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark small">GT</div>
+          <div>
+            <b>Gestor de turnos</b><small>Operación y planificación</small>
+          </div>
+        </div>
+        <nav id="navigation">
+          <div class="nav-label">OPERACIÓN</div>
+          <button class="nav-item active" data-page="dashboard">
+            <span>▦</span> Resumen
+          </button>
+          <button class="nav-item" data-page="my-schedule">
+            <span>◉</span> Mi horario
+          </button>
+          <button class="nav-item admin-only" data-page="review">
+            <span>✓</span> Pendientes
+            <b class="nav-badge hidden" id="navReviewBadge" title="Pendientes por revisar" aria-live="polite"></b>
+          </button>
+          <button class="nav-item" data-page="schedule">
+            <span>▤</span> Planeación
+          </button>
+          <button class="nav-item admin-only" data-page="assignments">
+            <span>＋</span> Asignar turno
+          </button>
+          <button class="nav-item admin-only" data-page="generator">
+            <span>✦</span> Generar turnos
+          </button>
+          <div class="nav-label">PERSONAL</div>
+          <button class="nav-item admin-only" data-page="employees">
+            <span>♙</span> Colaboradores
+          </button>
+          <button class="nav-item" data-page="availability">
+            <span>▣</span> Ausencias y permisos
+          </button>
+          <button class="nav-item" data-page="swaps">
+            <span>⇄</span> Intercambios
+          </button>
+          <div class="nav-label">SISTEMA</div>
+          <button class="nav-item admin-only" data-page="users">
+            <span>☰</span> Usuarios
+          </button>
+          <button class="nav-item admin-only" data-page="reports">
+            <span>▥</span> Reportes
+          </button>
+          <button class="nav-item" data-page="notifications">
+            <span>◎</span> Notificaciones
+            <b class="nav-badge hidden" id="navNotificationBadge" title="Notificaciones sin leer" aria-live="polite"></b>
+          </button>
+          <button class="nav-item admin-only" data-page="audit">
+            <span>◷</span> Auditoría
+          </button>
+          <button class="nav-item admin-only" data-page="settings">
+            <span>⚙</span> Configuración
+          </button>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="status-dot"></div>
+          <span>Servicio local activo</span>
+        </div>
+      </aside>
+
+      <main class="main-area">
+        <header class="topbar">
+          <div>
+            <span class="eyebrow" id="todayLabel">PLANIFICACIÓN</span>
+            <h2 id="pageTitle">Resumen</h2>
+            <p id="pageSubtitle" class="topbar-subtitle"></p>
+          </div>
+          <div class="user-area">
+            <button
+              id="helpBtn"
+              class="icon-btn"
+              type="button"
+              title="Guía rápida"
+              aria-label="Guía rápida"
+            >
+              ?
+            </button>
+            <button
+              class="theme-toggle app-theme-toggle"
+              type="button"
+              aria-label="Cambiar a modo oscuro"
+              aria-pressed="false"
+            >
+              <span class="theme-icon" aria-hidden="true">◐</span
+              ><span class="theme-label">Oscuro</span>
+            </button>
+            <button id="notificationsBtn" class="icon-btn notification-button" type="button" aria-label="Notificaciones">
+              ◎<span id="notificationCount" class="notification-count hidden" aria-live="polite"></span>
+            </button>
+            <div class="avatar" id="userAvatar">U</div>
+            <div class="user-meta">
+              <b id="userName">Usuario</b>
+              <small id="userRole">Colaborador</small>
+            </div>
+            <button
+              id="logoutBtn"
+              class="icon-btn"
+              title="Cerrar sesión"
+              aria-label="Cerrar sesión"
+            >
+              ↪
+            </button>
+          </div>
+        </header>
+
+        <section id="page-dashboard" class="page">
+          <div class="welcome-row">
+            <div>
+              <h3>Hola, <span id="welcomeName">equipo</span></h3>
+              <p class="muted">
+                Estado actual de la operación, cobertura y próximos turnos.
+              </p>
+            </div>
+            <button class="secondary admin-only" data-goto="generator">
+              Generar planeación →
+            </button>
+          </div>
+          <div class="quick-actions" id="quickActions"></div>
+          <div
+            id="planningAlert"
+            class="warning-box planning-alert hidden admin-only"
+            role="status"
+            aria-live="polite"
+          ></div>
+          <div class="stats-grid" id="statsGrid"></div>
+          <div class="content-grid">
+            <section class="panel">
+              <div class="panel-heading">
+                <div>
+                  <h3>Próximos turnos</h3>
+                  <p>Asignaciones más cercanas</p>
+                </div>
+                <button class="text-btn" type="button" data-goto="schedule">
+                  Ver planeación →
+                </button>
+              </div>
+              <div id="upcomingList" class="upcoming-list"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-heading">
+                <div>
+                  <h3>Distribución de turnos</h3>
+                  <p>Resumen de la programación visible</p>
+                </div>
+              </div>
+              <div id="distribution" class="distribution"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="page-schedule" class="page hidden">
+          <div class="toolbar">
+            <div class="date-filters">
+              <label
+                >Período
+                <select id="schedulePreset">
+                  <option value="today">Hoy</option>
+                  <option value="week">Semana actual</option>
+                  <option value="nextWeek">Próxima semana</option>
+                  <option value="month">Mes actual</option>
+                  <option value="nextMonth">Próximo mes</option>
+                  <option value="custom">Personalizado</option>
+                </select>
+              </label>
+              <label>Desde<input type="date" id="filterFrom" /></label>
+              <label>Hasta<input type="date" id="filterTo" /></label>
+              <label
+                >Colaborador
+                <select id="scheduleEmployee">
+                  <option value="">Todos</option>
+                </select>
+              </label>
+              <label
+                >Vista
+                <select id="scheduleView">
+                  <option value="matrix">Matriz (tablero)</option>
+                  <option value="list">Lista</option>
+                </select>
+              </label>
+              <button id="filterTodayBtn" class="secondary" type="button">Hoy</button>
+              <button id="filterBtn" class="secondary">Actualizar</button>
+            </div>
+            <div class="toolbar-actions">
+              <button class="secondary" id="exportScheduleBtn">
+                Exportar Excel (.xlsx)
+              </button>
+              <button class="secondary" id="exportCalendarBtn" type="button">
+                Calendario del colaborador (.ics)
+              </button>
+              <button class="secondary admin-only" data-goto="assignments">
+                Asignar turno
+              </button>
+              <button class="primary admin-only" id="publishBtn">
+                Publicar borradores
+              </button>
+            </div>
+          </div>
+          <div class="panel" style="margin-bottom: 14px">
+            <div class="panel-heading" style="margin-bottom: 10px">
+              <div>
+                <h3>Tablero de programación</h3>
+                <p id="scheduleCount">Cargando asignaciones...</p>
+              </div>
+              <div class="legend">
+                <span><i class="dot morning"></i>Mañana</span>
+                <span><i class="dot afternoon"></i>Tarde</span>
+                <span><i class="dot night"></i>Noche</span>
+                <span class="badge BORRADOR">Borrador</span>
+                <span class="badge PUBLICADO">Publicado</span>
+                <span class="badge CONFIRMADO">Confirmado</span>
+                <span class="badge BLOQUEADO">Bloqueado</span>
+              </div>
+            </div>
+            <div id="scheduleMatrix" class="schedule-matrix"></div>
+          </div>
+          <div id="scheduleListPanel" class="panel table-panel hidden">
+            <div class="panel-heading">
+              <div>
+                <h3>Detalle en lista</h3>
+                <p>Vista detallada para cambios y revisión.</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Colaborador</th>
+                    <th>Jornada</th>
+                    <th>Horario</th>
+                    <th>Estado</th>
+                    <th class="admin-only">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="scheduleBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="page-employees" class="page hidden">
+          <div class="toolbar">
+            <div>
+              <p class="muted" style="margin-bottom: 8px">
+                Administra el personal disponible para la planificación.
+              </p>
+              <input
+                type="search"
+                id="employeeSearch"
+                placeholder="Buscar por nombre, documento o cargo…"
+                style="width: min(100%, 340px)"
+                aria-label="Buscar colaborador"
+              />
+            </div>
+            <div class="toolbar-actions">
+              <button class="secondary" id="importEmployeesBtn" type="button">
+                Importar CSV
+              </button>
+              <input id="employeeCsvFile" type="file" accept=".csv,text/csv" hidden />
+              <button class="secondary" id="exportEmployeesBtn">
+                Exportar colaboradores
+              </button>
+              <button class="primary" id="addEmployeeBtn">
+                Nuevo colaborador
+              </button>
+            </div>
+          </div>
+          <div class="panel table-panel">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nombre</th>
+                    <th>Documento</th>
+                    <th>Correo</th>
+                    <th>Cargo</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="employeesBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="page-assignments" class="page hidden">
+          <div class="form-panel panel">
+            <div class="panel-heading">
+              <div>
+                <h3>Asignación manual</h3>
+                <p>
+                  Selecciona el turno por ID; la descripción horaria se muestra
+                  abajo para evitar saturar la pantalla.
+                </p>
+              </div>
+            </div>
+            <form id="assignmentForm" class="form-grid">
+              <label
+                >Colaborador<select
+                  name="employeeId"
+                  id="assignmentEmployee"
+                  required
+                ></select
+              ></label>
+              <label
+                >Turno (ID)<select
+                  name="templateId"
+                  id="assignmentTemplate"
+                  required
+                ></select
+              ></label>
+              <div
+                id="assignmentTemplateDetail"
+                class="shift-detail info-box"
+                style="grid-column: 1 / -1; margin: 0"
+              >
+                <b>Detalle del turno</b>
+                <p class="muted" style="margin: 4px 0 0">
+                  Selecciona un turno para ver su ID y horario.
+                </p>
+              </div>
+              <label
+                >Fecha<input
+                  type="date"
+                  name="date"
+                  id="assignmentDate"
+                  required
+              /></label>
+              <label
+                >Estado<select name="status">
+                  <option value="BORRADOR">Borrador</option>
+                  <option value="PUBLICADO">Publicado</option>
+                </select></label
+              >
+              <div class="form-actions">
+                <button class="primary" type="submit">
+                  Guardar asignación
+                </button>
+                <p id="assignmentMessage" class="form-message"></p>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <section id="page-generator" class="page hidden">
+          <div class="generator-layout">
+            <div class="panel form-panel">
+              <div class="panel-heading">
+                <div>
+                  <h3>Generar turnos</h3>
+                  <p>
+                    Crea borradores sin sobrescribir asignaciones existentes.
+                  </p>
+                </div>
+                <span class="sparkle">✦</span>
+              </div>
+              <form id="generatorForm" class="stack">
+                <label
+                  >Fecha inicial<input type="date" id="genStart" required
+                /></label>
+                <label
+                  >Fecha final<input type="date" id="genEnd" required
+                /></label>
+                <div class="month-selector">
+                  <label>Generar <select id="genMonths">
+                    <option value="1">1 mes</option>
+                    <option value="2">2 meses</option>
+                    <option value="3">3 meses</option>
+                  </select> a partir de la fecha inicial</label>
+                  <p class="muted small-text">(El período debe estar entre 1 y 90 días)</p>
+                </div>
+                <div class="info-box">
+                  <b>Matriz anterior (opcional)</b>
+                  <p>
+                    Importa una matriz mensual para copiar su patrón por número
+                    de día. Los descansos se conservan y los huecos se completan
+                    automáticamente.
+                  </p>
+                  <input
+                    type="file"
+                    id="genImportFile"
+                    accept=".xlsx,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                  />
+                  <button class="secondary" type="button" id="validatePlanningImportBtn">
+                    Validar matriz
+                  </button>
+                  <p id="genImportPreview" class="muted small-text"></p>
+                </div>
+                <div class="info-box">
+                  <b>Protección de turnos</b>
+                  <p>
+                    La generación agrega únicamente espacios libres y conserva
+                    asignaciones existentes. Nada se publica automáticamente.
+                  </p>
+                </div>
+                <button class="primary" type="submit">
+                  Generar turnos
+                </button>
+                <p id="generatorMessage" class="form-message"></p>
+              </form>
+            </div>
+            <div class="panel">
+              <h3>Reglas aplicadas</h3>
+              <ul class="rules-list">
+                <li>Distribución heurística por carga horaria acumulada.</li>
+                <li>
+                  Respeto de ausencias aprobadas y asignaciones existentes.
+                </li>
+                <li>Rotación de noche y retorno posterior a tarde.</li>
+                <li>Detección de exceso de horas semanales.</li>
+                <li>Resultados en estado borrador para revisión.</li>
+              </ul>
+              <div class="warning-box">
+                <b>Revisión requerida</b>
+                <p>
+                  Valida cobertura, descansos y normativa aplicable antes de
+                  publicar.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div id="generationResults" class="panel hidden result-panel"></div>
+          <div class="panel" style="margin-top: 14px">
+            <div class="panel-heading">
+              <div>
+                <h3>Historial de borradores generados</h3>
+                <p>
+                  Cada generación conserva sus turnos. Puedes publicarla,
+                  desactivarla si ya fue publicada o borrarla si aún es
+                  borrador.
+                </p>
+              </div>
+              <button
+                id="refreshPlanningRunsBtn"
+                class="secondary"
+                type="button"
+              >
+                Actualizar historial
+              </button>
+            </div>
+            <div id="generationHistory">
+              <p class="muted">Cargando historial…</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="page-settings" class="page hidden">
+          <div class="panel form-panel">
+            <div class="panel-heading">
+              <div>
+                <h3>Configuración de planificación</h3>
+                <p>
+                  Define puestos semanales por patrón y el límite de horas de
+                  referencia.
+                </p>
+              </div>
+            </div>
+            <form id="settingsForm">
+              <label class="short-label"
+                >Máximo de horas semanales de referencia (0 = sin límite)<input
+                  type="number"
+                  min="0"
+                  max="60"
+                  id="maxWeeklyHours"
+              /></label>
+              <div class="settings-group">
+                <div class="panel-heading">
+                  <div>
+                    <h3>Reglas de descanso y carga</h3>
+                    <p>Valores de referencia para los avisos. El generador no deja de asignar turnos por estos límites; los descansos y ausencias se ajustan manualmente. Usa 0 para desactivar una regla.</p>
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <label>Descanso mínimo entre turnos (horas)<input id="minRestHours" type="number" min="0" max="24" step="0.5" /></label>
+                  <label>Máximo de días consecutivos<input id="maxConsecutiveDays" type="number" min="0" max="14" step="1" /></label>
+                  <label>Días libres mínimos por semana<input id="minWeeklyRestDays" type="number" min="0" max="7" step="1" /></label>
+                </div>
+              </div>
+              <div class="settings-group">
+                <div class="panel-heading">
+                  <div>
+                    <h3>Cobertura diaria obligatoria</h3>
+                    <p>De lunes a viernes el generador garantiza esta cobertura; el resto del personal disponible se distribuye en los turnos de mañana. La persona de noche descansa el fin de semana y pasa a tarde la semana siguiente. Sábados, domingos y festivos usan sus propios puestos especiales.</p>
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <label>Personas en noche<input id="coverageNight" type="number" min="0" max="20" step="1" /></label>
+                  <label>Personas en tarde<input id="coverageAfternoon" type="number" min="0" max="20" step="1" /></label>
+                  <label>Puestos de mañana del sábado<input id="coverageSaturdayMorning" type="number" min="0" max="20" step="1" /></label>
+                  <label>Responsables del domingo<input id="coverageSunday" type="number" min="0" max="20" step="1" /></label>
+                  <label>Responsables de festivos<input id="coverageHoliday" type="number" min="0" max="20" step="1" /></label>
+                </div>
+              </div>
+              <div class="settings-group">
+                <div class="panel-heading">
+                  <div>
+                    <h3>Umbrales de horas extras</h3>
+                    <p>Parámetros de cálculo editables. Valida su aplicación con nómina antes de liquidar.</p>
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <label>Horas ordinarias máximas por día<input id="dailyOrdinaryHours" type="number" min="0" max="24" step="0.25" /></label>
+                  <label>Horas ordinarias máximas por semana<input id="weeklyOrdinaryHours" type="number" min="0" max="168" step="0.25" /></label>
+                  <label>Inicio jornada nocturna<input id="nightStart" type="time" required /></label>
+                  <label>Fin jornada nocturna<input id="nightEnd" type="time" required /></label>
+                  <label>Extra diurna (%)<input id="surchargeExtraDiurna" type="number" min="0" max="500" step="0.01" /></label>
+                  <label>Extra nocturna (%)<input id="surchargeExtraNocturna" type="number" min="0" max="500" step="0.01" /></label>
+                  <label>Recargo nocturno ordinario (%)<input id="surchargeNocturno" type="number" min="0" max="500" step="0.01" /></label>
+                  <label>Recargo dominical/festivo (%)<input id="surchargeDominical" type="number" min="0" max="500" step="0.01" /></label>
+                  <label>Extra dominical diurna (%)<input id="surchargeExtraDominicalDiurna" type="number" min="0" max="500" step="0.01" /></label>
+                  <label>Extra dominical nocturna (%)<input id="surchargeExtraDominicalNocturna" type="number" min="0" max="500" step="0.01" /></label>
+                  <label class="full-span">Festivos del año (una fecha AAAA-MM-DD por línea)<textarea id="holidayDates" rows="3" placeholder="2026-01-01&#10;2026-12-25"></textarea></label>
+                </div>
+              </div>
+              <div class="settings-group">
+                <div class="panel-heading">
+                  <div>
+                    <h3>Integración con GeoVictoria</h3>
+                    <p>
+                      Códigos usados en las cargas masivas de turnos. El ID de
+                      centro de costo puede sobrescribirse por colaborador.
+                    </p>
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <label
+                    >ID centro de costo global<input
+                      id="geoCostCenter"
+                      placeholder="Ej. 123"
+                      maxlength="40"
+                  /></label>
+                  <label
+                    >ID turno de descanso<input
+                      id="geoRestShift"
+                      placeholder="Ej. 99 (opcional)"
+                      maxlength="40"
+                  /></label>
+                </div>
+                <p class="muted" style="margin: 0">
+                  Cada turno usa el ID configurado por día de la semana en
+                  Horarios e IDs. El RUT se toma del documento del colaborador
+                  sin puntos ni guiones.
+                </p>
+              </div>
+              <div class="settings-group">
+                <div class="panel-heading">
+                  <div>
+                    <h3>Exportación de horarios semanales (Excel)</h3>
+                    <p>
+                      Textos del directorio semanal por colaborador (hoja
+                      HORARIOS). El horario de cada persona se genera desde sus
+                      turnos de la semana.
+                    </p>
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <label class="full-span">Encabezado del título<input id="directoryHeader" placeholder="Ej. PERSONAL DE SISTEMAS SOPORTE TECNICO NACIONAL" /></label>
+                  <label>Empresa<input id="directoryCompany" placeholder="Ej. Empresa de prueba" /></label>
+                  <label>Contrato<input id="directoryContract" placeholder="Ej. Contrato de prueba" /></label>
+                  <label class="full-span check-label"><input id="directoryAfterHoursEnabled" type="checkbox" /> Mostrar la línea de atención en horas no hábiles</label>
+                  <label class="full-span">Texto de la línea<input id="directoryAfterHoursLabel" placeholder="Ej. Línea única de soporte técnico horas no hábiles" /></label>
+                  <label>Teléfono de la línea<input id="directoryAfterHoursPhone" placeholder="Ej. +1-202-555-0100" /></label>
+                  <label class="full-span">Horario de horas no hábiles<textarea id="directoryAfterHoursSchedule" rows="2" placeholder="Ej. Lunes a Viernes desde 6:00 pm hasta las 6:00 am del día siguiente - Sábados a partir de la 1:00 pm - Domingos y Festivos"></textarea></label>
+                </div>
+              </div>
+              <div class="settings-group">
+                <div class="panel-heading">
+                  <div>
+                    <h3>Envío semanal por correo</h3>
+                    <p>Envía el reporte semanal completo del equipo a cada colaborador activo con correo. Incluye datos de contacto y turnos publicados.</p>
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <label class="full-span check-label"><input id="weeklyScheduleEmailEnabled" type="checkbox" /> Enviar automáticamente cada semana</label>
+                  <label>Día del envío<select id="weeklyScheduleSendDay">
+                    <option value="1">Lunes</option>
+                    <option value="2">Martes</option>
+                    <option value="3">Miércoles</option>
+                    <option value="4">Jueves</option>
+                    <option value="5">Viernes</option>
+                    <option value="6" selected>Sábado</option>
+                    <option value="0">Domingo</option>
+                  </select></label>
+                  <label>Hora local<input id="weeklyScheduleSendTime" type="time" required /></label>
+                  <label>Zona horaria<input id="weeklyScheduleTimezone" value="America/Bogota" placeholder="America/Bogota" required /></label>
+                </div>
+                <p class="muted">Si eliges lunes se envía la semana que empieza ese día; con cualquier otro día se envía la semana siguiente. Requiere SMTP configurado en el archivo .env del servidor.</p>
+              </div>
+              <div class="settings-group">
+                <div class="panel-heading">
+                  <div>
+                    <h3>Notificaciones de flujo</h3>
+                    <p>Correo y SMS para ausencias, intercambios, publicaciones, reemplazos y confirmaciones. Los envíos se registran con su estado.</p>
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <label class="full-span check-label"><input id="workflowNotificationsEnabled" type="checkbox" /> Activar notificaciones de flujo</label>
+                  <label class="check-label"><input id="notificationEmailEnabled" type="checkbox" /> Enviar correo</label>
+                  <label class="check-label"><input id="notificationSmsEnabled" type="checkbox" /> Enviar SMS</label>
+                </div>
+                <div class="table-wrap" style="margin-top: 10px">
+                  <table>
+                    <thead><tr><th>Usuario</th><th>Correo</th><th>SMS</th></tr></thead>
+                    <tbody id="notificationPreferencesBody"></tbody>
+                  </table>
+                </div>
+                <p class="muted">El correo usa SMTP del servidor. Los SMS requieren Twilio o SMS_WEBHOOK_URL en el entorno.</p>
+              </div>
+              <div id="slotSettings" class="slot-grid"></div>
+              <button class="primary" type="submit">
+                Guardar configuración
+              </button>
+              <p id="settingsMessage" class="form-message"></p>
+            </form>
+              <div class="settings-group">
+                <div class="panel-heading">
+                  <div>
+                    <h3>Respaldo de datos</h3>
+                    <p>Descarga una copia JSON o restaura un respaldo. Restaurar reemplaza los datos actuales y guarda una copia previa.</p>
+                  </div>
+                </div>
+                <div class="toolbar-actions">
+                  <button id="downloadBackupBtn" class="secondary" type="button">Descargar respaldo</button>
+                  <label class="secondary" for="restoreBackupFile">Restaurar respaldo JSON</label>
+                  <input id="restoreBackupFile" class="hidden" type="file" accept="application/json,.json" />
+                </div>
+                <p class="muted">El respaldo contiene información personal y hashes de contraseñas. Guárdalo de forma segura.</p>
+              </div>
+          </div>
+          <div class="panel template-panel">
+            <div class="panel-heading">
+              <div>
+                <h3>Horarios e IDs de los turnos</h3>
+                <p>Edita el horario por día y los códigos asociados.</p>
+              </div>
+            </div>
+            <div id="templateList" class="template-list"></div>
+          </div>
+        </section>
+
+        <section id="page-availability" class="page hidden">
+          <section class="panel" style="margin-bottom: 14px">
+            <div class="panel-heading">
+              <div>
+                <h3>Saldo de vacaciones</h3>
+                <p>Días asignados, usados, pendientes y disponibles del año seleccionado.</p>
+              </div>
+              <label class="short-label">Año<input id="leaveBalanceYear" type="number" min="2000" max="2100" /></label>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th class="admin-only">Colaborador</th><th>Año</th><th>Asignados</th><th>Usados</th><th>Pendientes</th><th>Disponibles</th></tr>
+                </thead>
+                <tbody id="leaveBalanceBody"></tbody>
+              </table>
+            </div>
+          </section>
+          <div class="content-grid availability-layout">
+            <section class="panel form-panel">
+              <div class="panel-heading">
+                <div>
+                  <h3>Solicitar ausencia</h3>
+                  <p>
+                    Las solicitudes quedan pendientes hasta que un administrador
+                    las revise.
+                  </p>
+                  <p class="muted">
+                    Para vacaciones puedes solicitar el rango que necesites,
+                    aunque supere el saldo disponible. La solicitud debe ser
+                    aprobada por un administrador.
+                  </p>
+                </div>
+              </div>
+              <p id="absenceEmployeeNotice" class="info-box viewer-only hidden">
+                La solicitud se registrará para tu usuario asociado.
+              </p>
+              <form id="availabilityForm" class="stack">
+                <label id="absenceEmployeeField" class="admin-only"
+                  >Colaborador<select
+                    id="absenceEmployee"
+                    name="employeeId"
+                    required
+                  ></select
+                ></label>
+                <label
+                  >Tipo de ausencia
+                  <select name="type" required>
+                    <option value="Vacaciones">Vacaciones</option>
+                    <option value="Permiso">Permiso</option>
+                    <option value="Incapacidad médica">
+                      Incapacidad médica
+                    </option>
+                    <option value="Licencia">Licencia</option>
+                    <option value="Día compensatorio">Día compensatorio</option>
+                    <option value="Calamidad doméstica">
+                      Calamidad doméstica
+                    </option>
+                    <option value="Licencia de maternidad">
+                      Licencia de maternidad
+                    </option>
+                    <option value="Licencia de paternidad">
+                      Licencia de paternidad
+                    </option>
+                    <option value="Suspensión">Suspensión</option>
+                    <option value="Comisión">Comisión</option>
+                    <option value="Otra ausencia">Otra ausencia</option>
+                  </select>
+                </label>
+                <div class="form-grid">
+                  <label
+                    >Desde<input type="date" name="startDate" required
+                  /></label>
+                  <label
+                    >Hasta<input type="date" name="endDate" required
+                  /></label>
+                </div>
+                <label
+                  >Detalle (opcional)<textarea
+                    name="description"
+                    rows="3"
+                    maxlength="500"
+                  ></textarea>
+                </label>
+                <div class="form-actions">
+                  <button class="primary" type="submit">
+                    Enviar solicitud
+                  </button>
+                  <button
+                    class="secondary admin-only"
+                    type="button"
+                    id="exportAvailabilityBtn"
+                  >
+                    Exportar todas las ausencias
+                  </button>
+                </div>
+                <p id="availabilityMessage" class="form-message"></p>
+              </form>
+            </section>
+            <section class="panel table-panel">
+              <div class="panel-heading">
+                <div>
+                  <h3 id="availabilityListTitle">Solicitudes de ausencia</h3>
+                  <p id="availabilityCount">Solicitudes de ausencia</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th class="admin-only">Colaborador</th>
+                      <th>Tipo</th>
+                      <th>Período</th>
+                      <th>Detalle</th>
+                      <th>Estado</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="availabilityBody"></tbody>
+                </table>
+              </div>
+            </section>
+            <section
+              id="replacementSuggestionsPanel"
+              class="panel table-panel admin-only hidden"
+            >
+              <div class="panel-heading">
+                <div>
+                  <h3>Sugerencias de reemplazo</h3>
+                  <p id="replacementSuggestionsCount">Sugerencias pendientes de revisión</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Ausencia</th>
+                      <th>Fecha</th>
+                      <th>Turno</th>
+                      <th>Colaborador sugerido</th>
+                      <th>Estado</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="replacementSuggestionsBody"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section id="page-swaps" class="page hidden">
+          <div class="content-grid">
+            <section class="panel form-panel viewer-only">
+              <div class="panel-heading">
+                <div>
+                  <h3>Solicitar intercambio</h3>
+                  <p>Selecciona uno de tus turnos publicados y otro del mismo día. El cambio requiere aprobación administrativa.</p>
+                </div>
+              </div>
+              <form id="swapRequestForm" class="stack">
+                <label>Mi turno<select id="swapRequestOwn" name="firstAssignmentId" required></select></label>
+                <label>Turno propuesto<select id="swapRequestTarget" name="secondAssignmentId" required></select></label>
+                <label>Motivo (opcional)<textarea name="reason" rows="2" maxlength="500"></textarea></label>
+                <button class="primary" type="submit">Enviar solicitud</button>
+                <p id="swapRequestMessage" class="form-message"></p>
+              </form>
+            </section>
+            <section class="panel table-panel">
+              <div class="panel-heading">
+                <div>
+                  <h3>Solicitudes de intercambio</h3>
+                  <p>Seguimiento de solicitudes propias y revisión del equipo.</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th class="admin-only">Solicitante</th><th>Turnos</th><th>Motivo</th><th>Fecha</th><th>Estado</th><th class="admin-only">Acciones</th></tr>
+                  </thead>
+                  <tbody id="swapRequestsBody"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section id="page-users" class="page hidden">
+          <div class="toolbar">
+            <p class="muted">
+              Crea cuentas administrativas o de solo consulta.
+            </p>
+            <button class="primary" id="addUserBtn">Nuevo usuario</button>
+          </div>
+          <div class="panel table-panel">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nombre</th>
+                    <th>Usuario</th>
+                    <th>Rol</th>
+                    <th>Empleado asociado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="usersBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="page-reports" class="page hidden">
+          <div class="toolbar">
+            <div class="date-filters">
+              <label
+                >Período
+                <select id="reportPreset">
+                  <option value="today">Hoy</option>
+                  <option value="yesterday">Ayer</option>
+                  <option value="week">Semana actual</option>
+                  <option value="lastWeek">Semana anterior</option>
+                  <option value="month">Mes actual</option>
+                  <option value="lastMonth">Mes anterior</option>
+                  <option value="last30">Últimos 30 días</option>
+                  <option value="last90">Últimos 90 días</option>
+                  <option value="custom">Personalizado</option>
+                </select>
+              </label>
+              <label>Desde<input type="date" id="reportFrom" /></label>
+              <label>Hasta<input type="date" id="reportTo" /></label>
+              <button id="reportBtn" class="secondary">Generar reporte</button>
+            </div>
+            <div class="toolbar-actions">
+              <button class="secondary" id="exportReportBtn">
+                Exportar reporte
+              </button>
+              <button class="secondary" id="exportReportPlanningBtn">
+                Exportar planeación
+              </button>
+              <label>Mes (matriz)
+                <select id="matrixMonth">
+                  <option value="all">Todos</option>
+                </select>
+              </label>
+              <button class="secondary" id="refreshMatrixMonthsBtn" title="Volver a consultar la generación publicada">
+                Actualizar meses
+              </button>
+              <button class="secondary" id="exportMonthlyMatrixBtn">
+                Exportar matriz mensual
+              </button>
+              <span id="matrixMonthHint" class="muted" aria-live="polite" style="min-width: 190px"></span>
+              <button class="secondary" id="exportReportAbsencesBtn">
+                Exportar ausencias del período
+              </button>
+            </div>
+          </div>
+          <p id="reportCount" class="muted" style="margin: 0 0 14px"></p>
+          <div class="stats-grid" id="reportStats"></div>
+          <div id="reportWarnings" style="margin: 14px 0"></div>
+          <section class="panel" style="margin-bottom: 14px">
+            <div class="panel-heading">
+              <div>
+                <h3>Horas extras y recargos</h3>
+                <p>Estimación según los umbrales configurados; verifica los resultados con nómina.</p>
+              </div>
+              <div class="toolbar-actions">
+                <button id="calculateOvertimeBtn" class="secondary">Calcular</button>
+                <button id="exportOvertimeBtn" class="secondary">Exportar Excel</button>
+              </div>
+            </div>
+            <div id="overtimeResults"><p class="muted">Selecciona un período y pulsa Calcular.</p></div>
+          </section>
+          <section class="panel" style="margin-bottom: 14px">
+            <div class="panel-heading">
+              <div>
+                <h3>Versiones de planeación</h3>
+                <p>Guarda y recupera una versión como borradores sin sobrescribir turnos publicados o bloqueados.</p>
+              </div>
+              <button id="savePlanningSnapshotBtn" class="secondary">Guardar versión del período</button>
+            </div>
+            <div id="planningHistory"></div>
+          </section>
+          <section class="panel geo-panel">
+            <div class="panel-heading">
+              <div>
+                <h3>Exportación para GeoVictoria</h3>
+                <p>
+                  Descarga los turnos del período en los formatos de carga
+                  masiva de GeoVictoria.
+                </p>
+              </div>
+              <div class="toolbar-actions">
+                <button class="secondary" id="exportGeoDailyBtn">
+                  Asignación diaria
+                </button>
+                <button class="secondary" id="exportGeoWeeklyBtn">
+                  Planificación semanal
+                </button>
+                <button class="secondary" id="exportGeoMonthlyBtn">
+                  Planificación mensual
+                </button>
+              </div>
+            </div>
+            <div id="geovictoriaStatus"></div>
+          </section>
+          <section class="panel" style="margin-bottom: 14px">
+            <div class="panel-heading">
+              <div>
+                <h3>Horarios semanales por colaborador</h3>
+                <p>
+                  Descarga el directorio semanal (hoja HORARIOS) con el horario
+                  de atención de cada colaborador. Selecciona la fecha inicial y
+                  final de la semana.
+                </p>
+              </div>
+              <div class="toolbar-actions">
+                <label style="min-width: 170px">Inicio de semana<input type="date" id="weeklyDirectoryFrom" /></label>
+                <label style="min-width: 170px">Fin de semana<input type="date" id="weeklyDirectoryTo" /></label>
+                <button class="secondary" id="exportWeeklyDirectoryBtn">
+                  Exportar Excel semanal
+                </button>
+                <button class="primary" id="sendWeeklyDirectoryBtn">
+                  Enviar a colaboradores
+                </button>
+              </div>
+            </div>
+          </section>
+          <div
+            id="reportRollups"
+            class="content-grid"
+            style="margin-bottom: 14px"
+          ></div>
+          <div class="content-grid" style="margin-bottom: 14px">
+            <section class="panel table-panel">
+              <div class="panel-heading">
+                <div>
+                  <h3>Distribución por colaborador</h3>
+                  <p>Carga, noches, fines de semana y alertas</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Colaborador</th>
+                      <th>Documento</th>
+                      <th>Turnos</th>
+                      <th>Horas</th>
+                      <th>Noches</th>
+                      <th>Domingos</th>
+                      <th>Fin de semana</th>
+                      <th>Ausencias</th>
+                      <th>Días ausencia</th>
+                      <th>Excesos</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reportBody"></tbody>
+                </table>
+              </div>
+            </section>
+            <section class="panel table-panel">
+              <div class="panel-heading">
+                <div>
+                  <h3>Cobertura diaria</h3>
+                  <p>Asignaciones por día y grupo</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Fecha</th>
+                      <th>Día</th>
+                      <th>Total</th>
+                      <th>Mañana</th>
+                      <th>Tarde</th>
+                      <th>Noche</th>
+                      <th>Ausencias</th>
+                    </tr>
+                  </thead>
+                  <tbody id="coverageBody"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section id="page-review" class="page hidden">
+          <div class="panel table-panel">
+            <div class="panel-heading">
+              <div>
+                <h3>Bandeja de pendientes</h3>
+                <p>Ausencias, reemplazos, intercambios y borradores que requieren atención.</p>
+              </div>
+              <button id="reviewRefreshBtn" class="secondary">Recargar</button>
+            </div>
+            <div class="toolbar">
+              <label>Desde<input type="date" id="reviewFrom" /></label>
+              <label>Hasta<input type="date" id="reviewTo" /></label>
+              <button id="reviewFilterBtn" class="primary">Aplicar filtros</button>
+            </div>
+            <p id="reviewCount" class="muted"></p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Tipo</th><th>Colaborador</th><th>Detalle</th><th>Fecha</th><th>Estado</th><th>Acciones</th></tr>
+                </thead>
+                <tbody id="reviewBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="page-my-schedule" class="page hidden">
+          <div class="panel table-panel">
+            <div class="panel-heading">
+              <div>
+                <h3>Mis turnos</h3>
+                <p>Consulta tus turnos publicados, confirmados o bloqueados del período seleccionado.</p>
+              </div>
+              <button id="myScheduleExcelBtn" class="secondary">Exportar Excel (.xlsx)</button>
+            </div>
+            <div class="toolbar">
+              <label>Período<select id="mySchedulePreset">
+                <option value="week">Esta semana</option>
+                <option value="nextWeek">Próxima semana</option>
+                <option value="month">Este mes</option>
+                <option value="nextMonth">Próximo mes</option>
+                <option value="last30">Últimos 30 días</option>
+              </select></label>
+              <label>Desde<input type="date" id="myScheduleFrom" /></label>
+              <label>Hasta<input type="date" id="myScheduleTo" /></label>
+              <button id="myScheduleFilterBtn" class="primary">Aplicar filtros</button>
+            </div>
+            <p id="myScheduleCount" class="muted"></p>
+            <div id="myScheduleMatrix" class="schedule-matrix"></div>
+            <div class="table-wrap" style="margin-top: 14px">
+              <table>
+                <thead>
+                  <tr><th>Fecha</th><th>Turno</th><th>Horario</th><th>Estado</th></tr>
+                </thead>
+                <tbody id="myScheduleBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="page-notifications" class="page hidden">
+          <div class="panel table-panel">
+            <div class="panel-heading">
+              <div>
+                <h3>Notificaciones</h3>
+                <p>Revisa avisos de planeación, ausencias, intercambios y estado de entrega.</p>
+              </div>
+              <button id="notificationsPageRefreshBtn" class="secondary">Recargar</button>
+            </div>
+            <div class="toolbar">
+              <label>Tipo<select id="notificationsPageType">
+                <option value="">Todos</option>
+                <option value="PLANNING">Planeación</option>
+                <option value="ABSENCE">Ausencias</option>
+                <option value="SWAP">Intercambios</option>
+                <option value="ASSIGNMENT">Turnos</option>
+              </select></label>
+              <label>Estado<select id="notificationsPageStatus">
+                <option value="ALL">Todas</option>
+                <option value="UNREAD">Sin leer</option>
+                <option value="READ">Leídas</option>
+                <option value="FAILED">Entrega fallida</option>
+              </select></label>
+              <label>Búsqueda<input id="notificationsPageSearch" placeholder="Buscar mensaje o tipo" /></label>
+              <button id="notificationsPageFilterBtn" class="primary">Aplicar filtros</button>
+            </div>
+            <p id="notificationsPageCount" class="muted"></p>
+            <div id="notificationsPageList" class="notification-list page-notification-list"></div>
+          </div>
+        </section>
+
+        <section id="page-audit" class="page hidden">
+          <div class="panel table-panel">
+            <div class="panel-heading">
+              <div>
+                <h3>Historial de cambios</h3>
+                <p>Registro operativo de asignaciones, ausencias, intercambios, publicaciones, configuración, usuarios y colaboradores.</p>
+              </div>
+              <button id="auditRefreshBtn" class="secondary">Actualizar</button>
+            </div>
+            <div class="toolbar">
+              <label>Desde<input type="date" id="auditFrom" /></label>
+              <label>Hasta<input type="date" id="auditTo" /></label>
+              <label>Entidad<select id="auditEntityType">
+                <option value="">Todas</option>
+                <option value="assignment">Asignaciones</option>
+                <option value="absence">Ausencias</option>
+                <option value="swap">Intercambios</option>
+                <option value="planningRun">Planeación</option>
+                <option value="replacementSuggestion">Reemplazos</option>
+                <option value="settings">Configuración</option>
+                <option value="user">Usuarios</option>
+                <option value="employee">Colaboradores</option>
+                <option value="template">Turnos</option>
+                <option value="notification">Notificaciones</option>
+              </select></label>
+              <label>Acción<input id="auditAction" placeholder="Ej. UPDATE_SETTINGS" /></label>
+              <label>Búsqueda<input id="auditSearch" placeholder="Usuario, motivo o ID" /></label>
+              <button id="auditFilterBtn" class="primary">Consultar</button>
+            </div>
+            <p id="auditCount" class="muted"></p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Fecha</th><th>Acción</th><th>Entidad</th><th>Actor</th><th>Motivo</th><th>Cambios</th></tr>
+                </thead>
+                <tbody id="auditBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="employeeDialog">
+      <form method="dialog" id="employeeForm" class="dialog-form">
+        <div class="dialog-head">
+          <h3 id="employeeDialogTitle">Nuevo colaborador</h3>
+          <button
+            class="icon-btn"
+            value="cancel"
+            type="submit"
+            aria-label="Cerrar"
+          >
+            ×
+          </button>
+        </div>
+        <input type="hidden" name="id" />
+        <label>Nombre completo<input name="name" required /></label>
+        <div class="form-grid">
+          <label>Nombres<input name="firstName" placeholder="Para el Excel semanal" /></label>
+          <label>Apellidos<input name="lastName" placeholder="Para el Excel semanal" /></label>
+        </div>
+        <label>Documento<input name="document" /></label>
+        <label>Correo electrónico<input name="email" type="email" /></label>
+        <div class="form-grid">
+          <label>Teléfono / Celular<input name="phone" placeholder="Línea celular y WhatsApp" /></label>
+          <label>Área de especialidad<input name="area" placeholder="Ej. Soporte General" /></label>
+        </div>
+        <label>Cargo<input name="position" value="Colaborador" /></label>
+        <label
+          >ID centro de costo GeoVictoria<input
+            name="costCenterId"
+            maxlength="40"
+            placeholder="Opcional, usa el global"
+        /></label>
+        <fieldset class="full-span" style="border:1px solid var(--border, #d7dde7); border-radius:10px; padding:10px 12px; margin:0">
+          <legend style="padding:0 6px; font-size:13px; font-weight:600">Exclusiones de turno</legend>
+          <p class="muted" style="margin:0 0 8px">Marca los turnos en los que este colaborador no debe ser asignado (manual o automático). Ej.: si no hace el turno de 6:00, excluye “Mañana 1”.</p>
+          <div id="employeeExcludedShifts" class="checkbox-grid" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:6px 12px"></div>
+        </fieldset>
+        <div class="form-grid">
+          <label>Días de vacaciones por año<input name="vacationDaysPerYear" type="number" min="0" max="365" step="0.5" value="15" required /></label>
+          <label>Ajuste acumulado (+/- días)<input name="vacationDaysAdjustment" type="number" min="-365" max="365" step="0.5" value="0" required /></label>
+        </div>
+        <p id="employeeMessage" class="error"></p>
+        <div class="dialog-actions">
+          <button class="secondary" value="cancel" type="submit">
+            Cancelar</button
+          ><button
+            class="primary"
+            id="employeeSubmitBtn"
+            type="submit"
+            value="default"
+          >
+            Guardar
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="userDialog">
+      <form method="dialog" id="userForm" class="dialog-form">
+        <div class="dialog-head">
+          <h3 id="userDialogTitle">Crear usuario</h3>
+          <button
+            class="icon-btn"
+            value="cancel"
+            type="submit"
+            aria-label="Cerrar"
+          >
+            ×
+          </button>
+        </div>
+        <input type="hidden" name="id" />
+        <label>Nombre<input name="name" required /></label>
+        <label>Usuario<input name="username" required /></label>
+        <label
+          >Correo electrónico<input
+            name="email"
+            type="email"
+            maxlength="200"
+            placeholder="correo@empresa.com"
+        /></label>
+        <label
+          >Celular<input
+            name="phone"
+            type="tel"
+            maxlength="50"
+            placeholder="+57 300 000 0000"
+        /></label>
+        <label
+          >Contraseña<input
+            name="password"
+            type="password"
+            minlength="8"
+            required
+        /></label>
+        <label
+          >Rol<select name="role">
+            <option value="VIEWER">Colaborador - solo consulta</option>
+            <option value="ADMIN">Administrador</option>
+          </select></label
+        >
+        <label id="userEmployeeWrap"
+          >Empleado asociado<select name="employeeId" id="userEmployee"></select
+        ></label>
+        <label class="check-label"
+          ><input type="checkbox" name="active" checked /> Usuario activo</label
+        >
+        <p id="userMessage" class="error"></p>
+        <div class="dialog-actions">
+          <button class="secondary" value="cancel" type="submit">
+            Cancelar</button
+          ><button
+            class="primary"
+            id="userSubmitBtn"
+            type="submit"
+            value="default"
+          >
+            Crear usuario
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="editDialog">
+      <form method="dialog" id="editForm" class="dialog-form">
+        <div class="dialog-head">
+          <h3>Modificar asignación</h3>
+          <button
+            class="icon-btn"
+            value="cancel"
+            type="submit"
+            aria-label="Cerrar"
+          >
+            ×
+          </button>
+        </div>
+        <input type="hidden" name="id" />
+        <label
+          >Colaborador<select name="employeeId" id="editEmployee"></select
+        ></label>
+        <label
+          >Turno (ID)<select name="templateId" id="editTemplate"></select
+        ></label>
+        <div
+          id="editTemplateDetail"
+          class="shift-detail info-box"
+          style="margin: 0"
+        >
+          <b>Detalle del turno</b>
+          <p class="muted" style="margin: 4px 0 0">
+            Selecciona un turno para ver su horario.
+          </p>
+        </div>
+        <label>Fecha<input type="date" name="date" /></label>
+        <label
+          >Estado<select name="status">
+            <option value="BORRADOR">Borrador</option>
+            <option value="PUBLICADO">Publicado</option>
+            <option value="CONFIRMADO">Confirmado</option>
+            <option value="BLOQUEADO">Bloqueado</option>
+            <option value="CANCELADO">Cancelado</option>
+          </select></label
+        >
+        <label
+          >Motivo del cambio<input
+            name="reason"
+            placeholder="Motivo (opcional)"
+        /></label>
+        <label class="check-label"
+          ><input type="checkbox" name="confirmProtected" /> Confirmo modificar
+          una asignación bloqueada</label
+        >
+        <p id="editMessage" class="error"></p>
+        <div class="dialog-actions">
+          <button class="secondary" value="cancel" type="submit">
+            Cancelar</button
+          ><button class="primary" type="submit" value="default">
+            Guardar cambios
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="swapDialog">
+      <form method="dialog" id="swapForm" class="dialog-form">
+        <div class="dialog-head">
+          <h3>Cambiar turno</h3>
+          <button
+            class="icon-btn"
+            value="cancel"
+            type="submit"
+            aria-label="Cerrar"
+          >
+            ×
+          </button>
+        </div>
+        <input type="hidden" name="firstAssignmentId" />
+        <div class="info-box" id="swapSummary"></div>
+        <label
+          >Intercambiar con<select
+            name="secondAssignmentId"
+            id="swapTarget"
+            required
+          ></select
+        ></label>
+        <label
+          >Motivo<input name="reason" placeholder="Motivo (opcional)"
+        /></label>
+        <label class="check-label"
+          ><input type="checkbox" name="confirmProtected" /> Confirmo el cambio
+          si algún turno está bloqueado</label
+        >
+        <p id="swapMessage" class="error"></p>
+        <div class="dialog-actions">
+          <button class="secondary" value="cancel" type="submit">
+            Cancelar</button
+          ><button class="primary" type="submit" value="default">
+            Realizar cambio
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="templateDialog" class="template-dialog">
+      <form method="dialog" id="templateForm" class="dialog-form">
+        <div class="dialog-head">
+          <div>
+            <h3 id="templateDialogTitle">Editar turno</h3>
+            <p class="muted">
+              Configura los intervalos y el ID asociado para cada día.
+            </p>
+          </div>
+          <button
+            class="icon-btn"
+            value="cancel"
+            type="submit"
+            aria-label="Cerrar"
+          >
+            ×
+          </button>
+        </div>
+        <input type="hidden" name="templateId" />
+        <label
+          >Nombre del turno<input name="name" required maxlength="80"
+        /></label>
+        <label>Descripción<input name="description" maxlength="300" /></label>
+        <div class="template-editor-wrap">
+          <table class="template-editor-table">
+            <thead>
+              <tr>
+                <th>Día</th>
+                <th>ID de origen</th>
+                <th>Intervalo 1</th>
+                <th>Intervalo 2</th>
+              </tr>
+            </thead>
+            <tbody id="templateEditorDays"></tbody>
+          </table>
+        </div>
+        <p class="muted template-editor-hint">
+          Deja los campos vacíos si ese día no se trabaja. Marca “+1 día” cuando
+          el intervalo termina después de medianoche.
+        </p>
+        <p id="templateMessage" class="form-message"></p>
+        <div class="dialog-actions">
+          <button class="secondary" value="cancel" type="submit">
+            Cancelar</button
+          ><button class="primary" type="submit" value="save">
+            Guardar turno
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="notificationsDialog">
+      <section class="dialog-form">
+        <div class="dialog-head">
+          <h3>Notificaciones</h3>
+          <button id="closeNotificationsBtn" class="icon-btn" type="button" aria-label="Cerrar">×</button>
+        </div>
+        <div class="toolbar-actions">
+          <button id="markNotificationsReadBtn" class="secondary" type="button">Marcar todas como leídas</button>
+        </div>
+        <div id="notificationsList" class="notification-list"></div>
+      </section>
+    </dialog>
+
+    <dialog id="helpDialog">
+      <section class="dialog-form">
+        <div class="dialog-head">
+          <h3>Guía rápida</h3>
+          <button id="closeHelpBtn" class="icon-btn" type="button" aria-label="Cerrar">×</button>
+        </div>
+        <div id="helpContent" class="help-content"></div>
+      </section>
+    </dialog>
+
+    <div id="toast" class="toast"></div>
+    <script src="/aplicacion.js?v=20261119-4" defer></script>
+  </body>
+</html>

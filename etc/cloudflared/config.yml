@@ -1,0 +1,24 @@
+tunnel: auto
+
+credentials-file: /etc/cloudflared/credentials.json
+
+ingress:
+  # Redirect all HTTP traffic to HTTPS
+  # This ensures all connections are secure
+  # For more details: https://developers.cloudflare.com/cloudflared/reference/ingress/
+  # Rules are evaluated top to bottom, first match wins
+
+  # Serve the app via HTTPS with automatic TLS management
+  - hostname: turnos.durangosys.com
+    service: http://app:3000
+    to: http
+
+  # Catch-all route for any other subdomains
+  # This should be the last rule
+  - service: "status:404"
+
+# Enable experimental features if needed
+# experimental: {}
+
+# Log level (debug, info, warning, error)
+log: info

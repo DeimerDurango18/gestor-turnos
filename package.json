@@ -1,0 +1,35 @@
+{
+  "name": "gestor-turnos",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Aplicacion web para administrar turnos rotativos y planeacion de hasta 90 dias",
+  "type": "module",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "start": "node backend/src/principal.js",
+    "start:legacy": "node backend/src/legacy/servidor.js",
+    "dev": "npm run dev --workspace=gestor-turnos-api",
+    "dev:api": "npm run dev --workspace=gestor-turnos-api",
+    "dev:interfaz": "npm run dev --workspace=gestor-turnos-interfaz",
+    "build:interfaz": "npm run build --workspace=gestor-turnos-interfaz",
+    "check": "node --check backend/src/legacy/servidor.js && node --check backend/src/legacy/colaboradores.js && node --check backend/src/legacy/baseDatos.js && node --check backend/src/legacy/planificador.js && node --check backend/src/legacy/horario.js && node --check backend/src/legacy/horasExtra.js && node --check backend/src/legacy/libroExcel.js && node --check backend/src/legacy/exportacion.js && node --check backend/src/legacy/integracionGeoVictoria.js && node --check backend/src/legacy/directorioSemanal.js && node --check backend/src/legacy/correoHorarioSemanal.js && node --check backend/src/legacy/empleadosCsv.js && node --check backend/src/legacy/calendario.js && node --check backend/src/legacy/importacionPlanificacion.js && node --check backend/src/legacy/reemplazosAusencias.js && node --check backend/src/legacy/estadoAsignacion.js && node --check backend/src/legacy/auditoria.js && node --check backend/src/legacy/entregaNotificaciones.js && node --check backend/src/legacy/cobertura.js && node --check backend/src/legacy/turnos.js && node --check backend/src/principal.js && node --check backend/src/aplicacion.modulo.js && node --check backend/src/modulos/estado/estado.controlador.js && node --check backend/src/modulos/estado/estado.modulo.js && node --check backend/src/modulos/compatibilidad/adaptadorCompatibilidad.js && node --check backend/src/modulos/cicloVida/proveedorCicloVida.js && node --check frontend/src/servicios/clienteApi.js && node --check frontend/vite.config.js && node --check frontend/legacy/aplicacion.js",
+    "test": "node --test",
+    "audit:ui": "node frontend/scripts/auditoriaInterfaz.mjs",
+    "db:migrate:generate": "node backend/scripts/generarMigracion.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "csv-parse": "^7.0.3",
+    "dotenv": "^16.4.7",
+    "exceljs": "^4.4.0",
+    "jszip": "^3.10.2",
+    "mssql": "^11.0.1",
+    "nodemailer": "^10.5.0",
+    "twilio": "^6.4.0"
+  }
+}
