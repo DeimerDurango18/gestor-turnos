@@ -76,7 +76,7 @@ No se publican credenciales de acceso en este README. Antes de inicializar una b
 - Los turnos bloqueados requieren confirmación explícita para modificarse o desbloquearse.
 - Publicación de borradores.
 - Envío automático por SMTP del mismo reporte semanal que se exporta, cada sábado a la hora y zona configuradas.
-- Envío manual del reporte semanal a los colaboradores activos con correo registrado. El archivo incluye datos de contacto y asignaciones publicadas de mañana y tarde; omite noches y colaboradores asignados exclusivamente a ellas.
+- Envío manual del reporte semanal a una selección de colaboradores activos con correo válido. El archivo adjunto incluye el directorio completo del equipo, sus datos de contacto y asignaciones publicadas de mañana y tarde; omite noches y colaboradores asignados exclusivamente a ellas.
 - Exportación de calendario `.ics` personal compatible con Outlook, Google Calendar y Apple Calendar.
 - Bloqueo/desbloqueo y edición de asignaciones.
 - Intercambio de turnos de un mismo día entre dos colaboradores.

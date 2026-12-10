@@ -680,8 +680,7 @@ table thead th {
 }
 
 .matrix-dayhead.today {
-  outline: 1px solid var(--ink);
-  outline-offset: -1px;
+  outline: none;
 }
 
 .shift-chip {
@@ -837,8 +836,7 @@ html[data-theme="dark"] .matrix-table thead th.employee-col {
 }
 
 html[data-theme="dark"] .matrix-dayhead.today {
-  outline-color: var(--neon);
-  box-shadow: 0 0 10px rgba(167, 139, 250, 0.1);
+  box-shadow: none;
 }
 
 html[data-theme="dark"] .shift-chip.group-Mañana,

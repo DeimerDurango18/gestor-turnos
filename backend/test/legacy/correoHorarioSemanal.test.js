@@ -242,6 +242,46 @@ test("envío manual manda a todos el mismo reporte semanal con los campos config
   assert.equal(exportedSheet.getImages().length, 8);
 });
 
+test("el envío manual limita destinatarios a los colaboradores seleccionados", async () => {
+  const db = {
+    settings: { directoryCompany: "Empresa de prueba" },
+    employees: [
+      { id: "uno", name: "Colaborador Uno", active: true, email: "uno@example.com" },
+      { id: "dos", name: "Colaborador Dos", active: true, email: "dos@example.com" },
+      { id: "tres", name: "Colaborador Tres", active: true, email: "tres@example.com" },
+    ],
+    assignments: [],
+    availabilityEvents: [],
+  };
+  const messages = [];
+  const result = await deliverWeeklySchedules({
+    db,
+    saveDb: async () => {},
+    sendMail: async (message) => { messages.push(message); },
+    rangeOverride: { from: "2026-11-09", to: "2026-11-15" },
+    batchId: "selected-recipients",
+    employeeIds: ["dos"],
+    now: new Date("2026-11-11T12:00:00.000Z"),
+  });
+
+  assert.equal(result.recipients, 1);
+  assert.equal(result.sent, 1);
+  assert.equal(result.noEmail, 0);
+  assert.deepEqual(messages.map((message) => message.to), ["dos@example.com"]);
+
+  const workbook = new ExcelJS.Workbook();
+  await workbook.xlsx.load(messages[0].attachments[0].content);
+  const worksheet = workbook.getWorksheet("HORARIOS");
+  assert.deepEqual(
+    [worksheet.getCell("A4").value, worksheet.getCell("A5").value, worksheet.getCell("A6").value],
+    ["Colaborador", "Colaborador", "Colaborador"],
+  );
+  assert.deepEqual(
+    [worksheet.getCell("B4").value, worksheet.getCell("B5").value, worksheet.getCell("B6").value],
+    ["Uno", "Dos", "Tres"],
+  );
+});
+
 test("respeta reservas activas de otra instancia", async () => {
   const result = await deliverWeeklySchedules({
     db: {

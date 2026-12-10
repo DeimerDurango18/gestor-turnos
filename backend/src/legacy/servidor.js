@@ -3871,6 +3871,34 @@ async function handleApi(request, response, requestUrl) {
     const sendRequest = await readRequestBody(request);
     const from = String(sendRequest.from || "").trim();
     const to = String(sendRequest.to || "").trim();
+    let employeeIds;
+    if (sendRequest.employeeIds !== undefined) {
+      if (
+        !Array.isArray(sendRequest.employeeIds) ||
+        sendRequest.employeeIds.length === 0 ||
+        sendRequest.employeeIds.some(
+          (employeeId) =>
+            typeof employeeId !== "string" || !employeeId.trim(),
+        )
+      )
+        return json(response, 400, {
+          error: "Selecciona al menos un colaborador válido para el envío.",
+        });
+      employeeIds = [...new Set(sendRequest.employeeIds.map((id) => id.trim()))];
+      const eligibleEmployeeIds = new Set(
+        (db.employees || [])
+          .filter(
+            (employee) =>
+              employee.active !== false && isValidEmail(employee.email),
+          )
+          .map((employee) => employee.id),
+      );
+      if (employeeIds.some((employeeId) => !eligibleEmployeeIds.has(employeeId)))
+        return json(response, 400, {
+          error:
+            "La selección incluye colaboradores inactivos o sin correo válido. Actualiza la lista e inténtalo de nuevo.",
+        });
+    }
     if (!isValidISODate(from) || !isValidISODate(to))
       return json(response, 400, { error: "Selecciona una semana válida." });
     const weekStart = getWeekStart(from);
@@ -3888,6 +3916,7 @@ async function handleApi(request, response, requestUrl) {
       sendMail: (message) => mailTransporter.sendMail({ from: mailFrom, ...message }),
       rangeOverride: { from: weekStart, to: weekEnd },
       batchId: createId(),
+      employeeIds,
     });
     if (!result.recipients)
       return json(response, 400, {

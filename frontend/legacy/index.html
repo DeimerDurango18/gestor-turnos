@@ -19,8 +19,8 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261115-2" />
     <link rel="apple-touch-icon" href="/favicon.svg?v=20261115-2">
     <link rel="manifest" href="/manifest.json">
-    <link rel="stylesheet" href="/estilos.css?v=20261119-11" />
-    <link rel="stylesheet" href="/tema.css?v=20261119-11" />
+    <link rel="stylesheet" href="/estilos.css?v=20261210-12" />
+    <link rel="stylesheet" href="/tema.css?v=20261210-12" />
   </head>
   <body>
     <button
@@ -1083,26 +1083,48 @@
             </div>
             <div id="geovictoriaStatus"></div>
           </section>
-          <section class="panel" style="margin-bottom: 14px">
+          <section class="panel weekly-directory-panel">
             <div class="panel-heading">
               <div>
                 <h3>Horarios semanales por colaborador</h3>
                 <p>
-                  Descarga el directorio semanal (hoja HORARIOS) con el horario
-                  de atención de cada colaborador. Selecciona la fecha inicial y
-                  final de la semana.
+                  Exporta el directorio semanal o envíalo solo a los colaboradores
+                  seleccionados que tengan correo válido. El archivo adjunto
+                  contiene el directorio completo del equipo.
                 </p>
               </div>
-              <div class="toolbar-actions">
-                <label style="min-width: 170px">Inicio de semana<input type="date" id="weeklyDirectoryFrom" /></label>
-                <label style="min-width: 170px">Fin de semana<input type="date" id="weeklyDirectoryTo" /></label>
-                <button class="secondary" id="exportWeeklyDirectoryBtn">
-                  Exportar Excel semanal
+            </div>
+            <div class="weekly-directory-toolbar">
+              <label>Inicio de semana<input type="date" id="weeklyDirectoryFrom" /></label>
+              <label>Fin de semana<input type="date" id="weeklyDirectoryTo" /></label>
+              <button class="secondary" id="exportWeeklyDirectoryBtn">
+                Exportar Excel semanal
+              </button>
+              <button class="primary" id="sendWeeklyDirectoryBtn">
+                Enviar a selección
+              </button>
+            </div>
+            <div class="weekly-directory-recipient-header">
+              <div>
+                <h4>Destinatarios del envío manual</h4>
+                <p id="weeklyDirectoryRecipientCount" class="muted" aria-live="polite"></p>
+              </div>
+              <div class="weekly-directory-recipient-actions">
+                <button class="secondary" type="button" id="selectAllWeeklyRecipients">
+                  Seleccionar todos
                 </button>
-                <button class="primary" id="sendWeeklyDirectoryBtn">
-                  Enviar a colaboradores
+                <button class="secondary" type="button" id="clearWeeklyRecipients">
+                  Limpiar selección
                 </button>
               </div>
+            </div>
+            <div
+              id="weeklyDirectoryRecipients"
+              class="weekly-directory-recipient-list"
+              role="group"
+              aria-label="Colaboradores que recibirán el reporte semanal"
+            >
+              <p class="muted">Cargando colaboradores…</p>
             </div>
           </section>
           <div

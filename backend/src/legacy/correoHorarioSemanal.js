@@ -89,6 +89,7 @@ export async function deliverWeeklySchedules({
   timeZone = db.settings.weeklyScheduleTimezone || "America/Bogota",
   rangeOverride = null,
   batchId = null,
+  employeeIds = null,
 }) {
   const settings = db.settings || {};
   if (!rangeOverride && settings.weeklyScheduleEmailEnabled !== true)
@@ -112,12 +113,18 @@ export async function deliverWeeklySchedules({
   const allActiveEmployees = (db.employees || []).filter(
     (employee) => employee.active !== false,
   );
-  const recipients = allActiveEmployees.filter((employee) =>
-    isValidEmail(employee.email),
+  const selectedEmployeeIds = employeeIds ? new Set(employeeIds) : null;
+  const recipients = allActiveEmployees.filter(
+    (employee) =>
+      (!selectedEmployeeIds || selectedEmployeeIds.has(employee.id)) &&
+      isValidEmail(employee.email),
   );
   let sent = 0;
   let skipped = 0;
-  const noEmail = allActiveEmployees.length - recipients.length;
+  const noEmail = selectedEmployeeIds
+    ? 0
+    : allActiveEmployees.length -
+      allActiveEmployees.filter((employee) => isValidEmail(employee.email)).length;
   let failed = 0;
   if (!recipients.length)
     return {

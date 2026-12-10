@@ -21,7 +21,9 @@ let matrixPublishedRange = null;
 let planningImportBase64 = null;
 let planningImportFileName = "";
 let activePage = "dashboard";
+let weeklyDirectorySelectedEmployeeIds = null;
 const themeKey = "gt_theme";
+const weeklyDirectoryEmailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
   const metaTheme = document.querySelector('meta[name="theme-color"]');
@@ -532,6 +534,7 @@ async function loadCore(data) {
   settings = data.settings;
   availabilityEvents = data.availabilityEvents;
   populateScheduleEmployeeFilter();
+  renderWeeklyDirectoryRecipients();
   renderNotifications(data.notifications);
 }
 function assignmentGroupKey(assignment) {
@@ -1116,6 +1119,78 @@ function fillAssignmentForm() {
       assignmentDate?.value,
     );
 }
+function getWeeklyDirectoryEmployeesWithEmail() {
+  return employees
+    .filter(
+      (employee) =>
+        employee.active !== false &&
+        weeklyDirectoryEmailPattern.test(String(employee.email || "").trim()),
+    )
+    .sort((first, second) =>
+      String(first.name || "").localeCompare(String(second.name || ""), "es"),
+    );
+}
+
+function updateWeeklyDirectoryRecipientSummary() {
+  const countElement = getElement("#weeklyDirectoryRecipientCount");
+  const sendButton = getElement("#sendWeeklyDirectoryBtn");
+  if (!countElement || !sendButton) return;
+  const eligibleEmployees = getWeeklyDirectoryEmployeesWithEmail();
+  const selectedIds = new Set(
+    weeklyDirectorySelectedEmployeeIds ??
+      eligibleEmployees.map((employee) => employee.id),
+  );
+  const selectedCount = eligibleEmployees.filter((employee) =>
+    selectedIds.has(employee.id),
+  ).length;
+  const activeWithoutEmail = employees.filter(
+    (employee) =>
+      employee.active !== false &&
+      !weeklyDirectoryEmailPattern.test(String(employee.email || "").trim()),
+  ).length;
+  countElement.textContent =
+    `${selectedCount} de ${eligibleEmployees.length} colaboradores seleccionados` +
+    (activeWithoutEmail
+      ? ` · ${activeWithoutEmail} sin correo válido`
+      : "");
+  sendButton.disabled = selectedCount === 0;
+}
+
+function renderWeeklyDirectoryRecipients() {
+  const listElement = getElement("#weeklyDirectoryRecipients");
+  if (!listElement) return;
+  const activeEmployees = employees
+    .filter((employee) => employee.active !== false)
+    .sort((first, second) =>
+      String(first.name || "").localeCompare(String(second.name || ""), "es"),
+    );
+  if (!activeEmployees.length) {
+    listElement.innerHTML =
+      '<p class="muted">No hay colaboradores activos para mostrar.</p>';
+    weeklyDirectorySelectedEmployeeIds ??= new Set();
+    updateWeeklyDirectoryRecipientSummary();
+    return;
+  }
+  const selectedIds = new Set(
+    weeklyDirectorySelectedEmployeeIds ??
+      getWeeklyDirectoryEmployeesWithEmail().map((employee) => employee.id),
+  );
+  listElement.innerHTML = activeEmployees
+    .map((employee) => {
+      const email = String(employee.email || "").trim();
+      const emailValido = weeklyDirectoryEmailPattern.test(email);
+      return `<label class="weekly-directory-recipient${emailValido ? "" : " is-disabled"}">
+        <input type="checkbox" data-weekly-recipient="${escapeHtml(employee.id)}"${emailValido && selectedIds.has(employee.id) ? " checked" : ""}${emailValido ? "" : " disabled"}>
+        <span class="weekly-directory-recipient-meta">
+          <strong>${escapeHtml(employee.name || "Colaborador sin nombre")}</strong>
+          <small>${emailValido ? escapeHtml(email) : "Sin correo válido"}</small>
+        </span>
+      </label>`;
+    })
+    .join("");
+  updateWeeklyDirectoryRecipientSummary();
+}
+
 function renderSettings() {
   const slots = settings.weeklySlots || {};
   const overtimeRules = settings.overtimeRules || {};
@@ -1174,6 +1249,7 @@ function renderSettings() {
   );
   getElement("#weeklyScheduleTimezone").value =
     settings.weeklyScheduleTimezone || "America/Bogota";
+  renderWeeklyDirectoryRecipients();
   if (getElement("#workflowNotificationsEnabled"))
     getElement("#workflowNotificationsEnabled").checked =
       settings.workflowNotificationsEnabled === true;
@@ -4000,6 +4076,28 @@ getElement("#exportGeoWeeklyBtn")?.addEventListener("click", () =>
 getElement("#exportGeoMonthlyBtn")?.addEventListener("click", () =>
   exportGeoVictoria("monthly", "geovictoria_mensual.xlsx"),
 );
+getElement("#weeklyDirectoryRecipients")?.addEventListener(
+  "change",
+  (changeEvent) => {
+    if (!changeEvent.target.matches("[data-weekly-recipient]")) return;
+    weeklyDirectorySelectedEmployeeIds = new Set(
+      getElements(
+        "#weeklyDirectoryRecipients [data-weekly-recipient]:checked",
+      ).map((input) => input.dataset.weeklyRecipient),
+    );
+    updateWeeklyDirectoryRecipientSummary();
+  },
+);
+getElement("#selectAllWeeklyRecipients")?.addEventListener("click", () => {
+  weeklyDirectorySelectedEmployeeIds = new Set(
+    getWeeklyDirectoryEmployeesWithEmail().map((employee) => employee.id),
+  );
+  renderWeeklyDirectoryRecipients();
+});
+getElement("#clearWeeklyRecipients")?.addEventListener("click", () => {
+  weeklyDirectorySelectedEmployeeIds = new Set();
+  renderWeeklyDirectoryRecipients();
+});
 getElement("#exportWeeklyDirectoryBtn")?.addEventListener("click", () => {
   const from = getElement("#weeklyDirectoryFrom")?.value;
   const to = getElement("#weeklyDirectoryTo")?.value;
@@ -4017,13 +4115,20 @@ getElement("#sendWeeklyDirectoryBtn")?.addEventListener(
   async (clickEvent) => {
     const from = getElement("#weeklyDirectoryFrom")?.value;
     const to = getElement("#weeklyDirectoryTo")?.value;
+    const employeeIds = getElements(
+      "#weeklyDirectoryRecipients [data-weekly-recipient]:checked",
+    ).map((input) => input.dataset.weeklyRecipient);
     if (!from || !to) {
       showToast("Selecciona la semana que quieres enviar.", true);
       return;
     }
+    if (!employeeIds.length) {
+      showToast("Selecciona al menos un colaborador con correo válido.", true);
+      return;
+    }
     if (
       !confirm(
-        `Se enviará el mismo reporte completo de la semana ${from} a ${to} a cada colaborador activo con correo. Incluye nombres, área, teléfonos, correos y horarios publicados de todo el equipo. ¿Confirmas que se comparta esta información?`,
+        `Se enviará el reporte de la semana ${from} a ${to} a ${employeeIds.length} colaborador(es) seleccionado(s). El archivo adjunto contiene los nombres, datos de contacto y horarios publicados de todo el equipo. ¿Confirmas que se comparta esta información?`,
       )
     )
       return;
@@ -4034,7 +4139,7 @@ getElement("#sendWeeklyDirectoryBtn")?.addEventListener(
     try {
       const result = await api("/api/weekly-schedules/send", {
         method: "POST",
-        body: JSON.stringify({ from, to }),
+        body: JSON.stringify({ from, to, employeeIds }),
       });
       showToast(
         `Envío semanal: ${result.sent} enviados, ${result.failed} fallidos, ${result.noEmail} sin correo.`,
