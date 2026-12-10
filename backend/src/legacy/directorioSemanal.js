@@ -197,7 +197,7 @@ function repairKnownDirectoryAccents(text) {
 
 function buildTitle(settings, weekStart, weekEnd) {
   const header = String(
-    settings.directoryHeader ?? "PERSONAL DE SISTEMAS SOPORTE TECNICO NACIONAL",
+    settings.directoryHeader ?? "DIRECTORIO DE COLABORADORES",
   ).trim();
   const company = String(settings.directoryCompany ?? "").trim();
   const contract = String(settings.directoryContract ?? "").trim();
@@ -626,7 +626,7 @@ export async function buildPublishedWeeklyDirectoryWorkbook(options = {}) {
 export function buildWeeklyDirectoryFilename({
   weekStart,
   weekEnd,
-  company = "Empresa de prueba",
+  company = "",
 }) {
   const [startYear, startMonth, startDay] = weekStart.split("-");
   const [endYear, endMonth, endDay] = weekEnd.split("-");
@@ -639,5 +639,6 @@ export function buildWeeklyDirectoryFilename({
     period = `${startDay} de ${startMonthName} al ${endDay} de ${endMonthName} del ${endYear}`;
   else
     period = `${startDay} de ${startMonthName} del ${startYear} al ${endDay} de ${endMonthName} del ${endYear}`;
-  return `Lineas de Atencion Soporte Técnico semana del ${period} ${String(company).trim()}.xlsx`;
+  const companySuffix = String(company).trim();
+  return `Directorio semanal del ${period}${companySuffix ? ` ${companySuffix}` : ""}.xlsx`;
 }

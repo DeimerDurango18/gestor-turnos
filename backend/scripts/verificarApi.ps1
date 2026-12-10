@@ -2,6 +2,26 @@
 # Uso: powershell -NoProfile -ExecutionPolicy Bypass -File backend\scripts\verificarApi.ps1
 $ErrorActionPreference = "Stop"
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+$environmentFile = Join-Path $root ".env"
+if (-not (Test-Path -LiteralPath $environmentFile)) {
+  throw "No se encontró .env. Créalo desde .env.example y configura la cuenta administradora inicial."
+}
+
+Push-Location $root
+try {
+  $adminConfigurationJson = & node --input-type=module -e 'import { readFileSync } from "node:fs"; import dotenv from "dotenv"; const environment = dotenv.parse(readFileSync(process.argv[1])); process.stdout.write(JSON.stringify({ username: environment.INITIAL_ADMIN_USERNAME ?? "", password: environment.INITIAL_ADMIN_PASSWORD ?? "" }));' $environmentFile
+  if ($LASTEXITCODE -ne 0) {
+    throw "No se pudo leer de forma segura la configuración del administrador inicial."
+  }
+  $adminConfiguration = $adminConfigurationJson | ConvertFrom-Json
+} finally {
+  Pop-Location
+}
+
+if (-not $adminConfiguration.username -or -not $adminConfiguration.password) {
+  throw "Configura INITIAL_ADMIN_USERNAME e INITIAL_ADMIN_PASSWORD en .env antes de ejecutar esta verificación."
+}
+
 $serverOut = Join-Path $env:TEMP "gestor-turnos-verify.out"
 $serverErr = Join-Path $env:TEMP "gestor-turnos-verify.err"
 $base = "http://localhost:3000"
@@ -18,7 +38,7 @@ try {
     throw ("El servidor no respondió.`n" + ($detail -join "`n"))
   }
 
-  $login = Invoke-RestMethod -Method Post -Uri "$base/api/auth/login" -ContentType "application/json" -Body (@{ username = "admin"; password = "[REDACTED]" } | ConvertTo-Json)
+  $login = Invoke-RestMethod -Method Post -Uri "$base/api/auth/login" -ContentType "application/json" -Body (@{ username = $adminConfiguration.username; password = $adminConfiguration.password } | ConvertTo-Json)
   $headers = @{ Authorization = "Bearer $($login.token)" }
   $me = Invoke-RestMethod "$base/api/auth/me" -Headers $headers
   $employees = Invoke-RestMethod "$base/api/employees" -Headers $headers

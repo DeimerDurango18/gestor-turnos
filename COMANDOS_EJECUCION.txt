@@ -1,46 +1,33 @@
-COMANDOS DE EJECUCION - GESTOR DE TURNOS
+COMANDOS DE EJECUCIÓN - GESTOR DE TURNOS
 
 REQUISITOS
 - Node.js 20 o superior.
 - SQL Server con la base de datos GestorTurnos creada.
-- Archivo .env configurado a partir de .env.example (servidor, base, usuario y contraseña).
+- Archivo .env creado desde .env.example y configurado con credenciales locales.
 
 INSTALACION Y MIGRACION INICIAL
-1. Abre PowerShell dentro de la carpeta gestor-turnos.
-2. Ejecuta: npm install
-3. Si el usuario de SQL Server no tiene permisos para modificar el esquema, ejecuta una vez con un usuario administrador:
+1. Abre PowerShell en la raíz del proyecto.
+2. Crea la configuración local: Copy-Item .env.example .env
+3. Configura la conexión a SQL Server, JWT_SECRET y la cuenta administradora inicial con una contraseña de al menos 16 caracteres.
+4. Instala dependencias: npm ci
+5. Si el usuario de SQL Server no tiene permisos para modificar el esquema, ejecuta una vez con un usuario administrador:
    sqlcmd -S .\SQLEXPRESS -E -C -I -d GestorTurnos -i backend\database\migrate.sql
-4. Revisa y ajusta el archivo .env con los datos de conexión.
 
 INICIO RAPIDO EN WINDOWS
 1. Haz doble clic en INICIAR.bat.
 2. Se abrirá una ventana con el servidor y el navegador cuando la aplicación esté lista.
 3. Para detener el servidor, cierra su ventana o presiona Ctrl+C en ella.
 
-1. Comandos para iniciar el proyecto:
-Set-Location 'C:\PROYECTOS\Gestor_Turnos_MVP\gestor-turnos'
-
-node --version
-npm install
+COMPROBACIONES
 npm run check
 npm test
-npm start
 
-Abre http://127.0.0.1:3000 en el navegador. Detén el servidor con Ctrl+C.
-Ejecuta estos comandos desde la carpeta gestor-turnos, donde está package.json.
-
-USUARIOS INICIALES
-- admin / [REDACTED]  (Administrador)
-- Colaborador de prueba / [REDACTED]  (Administrador)
-Cambia estas contraseñas antes de usar datos reales.
-
-USAR OTRO PUERTO (POWERSHELL)
-Set-Location 'C:\PROYECTOS\Gestor_Turnos_MVP\gestor-turnos'
+INICIAR EL SERVIDOR EN POWERSHELL
+Ejecuta estos comandos desde la raíz del proyecto:
 $env:PORT=3001
 npm start
 
-Abre http://localhost:3001. No cierres la terminal mientras uses la aplicación.
-Si ejecutas npm desde otra carpeta, npm no encontrará package.json.
+Abre http://localhost:3001 y detén el servidor con Ctrl+C.
 
 VERIFICAR LA CONEXION A SQL SERVER
 sqlcmd -S "tcp:127.0.0.1,1433" -E -C -I -d GestorTurnos -Q "SELECT DB_NAME() AS base, SUSER_NAME() AS usuario;"

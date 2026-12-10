@@ -157,7 +157,7 @@ test("envía el reporte completo con turnos publicados y no repite entregas", as
   assert.equal(sentMessages[0].to, "ana@example.com");
   assert.equal(
     sentMessages[0].attachments[0].filename,
-    "Lineas de Atencion Soporte Técnico semana del 16 al 22 de noviembre del 2026 Empresa de prueba.xlsx",
+    "Directorio semanal del 16 al 22 de noviembre del 2026.xlsx",
   );
   assert.ok(sentMessages[0].attachments[0].content.length > 0);
   assert.equal(saveCount, 1);

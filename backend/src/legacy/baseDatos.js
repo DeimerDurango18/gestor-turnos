@@ -37,13 +37,13 @@ const hashPassword = (password, salt = crypto.randomBytes(16).toString("hex")) =
 });
 
 const DIRECTORY_SETTINGS_DEFAULTS = {
-  directoryHeader: "PERSONAL DE SISTEMAS SOPORTE TECNICO NACIONAL",
-  directoryCompany: "Empresa de prueba",
-  directoryContract: "Contrato de prueba",
-  directoryAfterHoursEnabled: true,
-  directoryAfterHoursLabel: "Línea única de soporte horas no hábiles",
-  directoryAfterHoursPhone: "+1-202-555-0100",
-  directoryAfterHoursSchedule: "Lunes a viernes de 6:00 pm hasta las 6:00 am del día siguiente - sábado a partir de la 1:00 pm - domingos y festivos",
+  directoryHeader: "DIRECTORIO DE COLABORADORES",
+  directoryCompany: "",
+  directoryContract: "",
+  directoryAfterHoursEnabled: false,
+  directoryAfterHoursLabel: "",
+  directoryAfterHoursPhone: "",
+  directoryAfterHoursSchedule: "",
 };
 
 function clone(value) {
@@ -430,23 +430,18 @@ async function ensureSchema(database) {
 /*  Estado inicial y normalización                                            */
 /* -------------------------------------------------------------------------- */
 
-function createInitialDb() {
-  const productionMode = process.env.NODE_ENV === "production";
-  const initialAdminPassword = productionMode
-    ? process.env.INITIAL_ADMIN_PASSWORD
-    : "[REDACTED]";
-  const initialAdminUsername = productionMode
-    ? process.env.INITIAL_ADMIN_USERNAME
-    : "admin";
-  const initialAdminName = productionMode
-    ? process.env.INITIAL_ADMIN_NAME
-    : "Administrador";
+export function createInitialDb() {
+  const initialAdminPassword = process.env.INITIAL_ADMIN_PASSWORD;
+  const initialAdminUsername = process.env.INITIAL_ADMIN_USERNAME?.trim();
+  const initialAdminName = process.env.INITIAL_ADMIN_NAME?.trim();
   if (
-    productionMode &&
-    (!initialAdminUsername || !initialAdminName || !initialAdminPassword || initialAdminPassword.length < 16)
+    !initialAdminUsername ||
+    !initialAdminName ||
+    !initialAdminPassword ||
+    initialAdminPassword.length < 16
   )
     throw new Error(
-      "En producción configura INITIAL_ADMIN_USERNAME, INITIAL_ADMIN_NAME y una INITIAL_ADMIN_PASSWORD de al menos 16 caracteres antes del primer inicio.",
+      "Antes de inicializar la base de datos, configura INITIAL_ADMIN_USERNAME, INITIAL_ADMIN_NAME y una INITIAL_ADMIN_PASSWORD de al menos 16 caracteres.",
     );
   const admin = {
     id: createId(),
@@ -462,39 +457,6 @@ function createInitialDb() {
   };
   const users = [admin];
   const employees = [];
-  if (!productionMode) {
-    const deimerEmployee = {
-      id: createId(),
-      name: "Colaborador de prueba",
-      firstName: "Colaborador",
-      lastName: "de prueba",
-      document: "[REDACTED]",
-      email: "administracion@example.com",
-      phone: "",
-      area: "",
-      position: "Administrador",
-      costCenterId: "",
-      vacationDaysPerYear: 15,
-      vacationDaysAdjustment: 0,
-      excludedTemplateIds: [],
-      active: true,
-      createdAt: getCurrentTimestamp(),
-    };
-    const deimerUser = {
-      id: createId(),
-      username: "Colaborador de prueba",
-      name: "Colaborador de prueba",
-      role: "ADMIN",
-      employeeId: deimerEmployee.id,
-      email: deimerEmployee.email,
-      phone: deimerEmployee.phone,
-      password: hashPassword("[REDACTED]"),
-      active: true,
-      sessionVersion: 0,
-    };
-    users.push(deimerUser);
-    employees.push(deimerEmployee);
-  }
   const initialDatabase = {
     users,
     employees,

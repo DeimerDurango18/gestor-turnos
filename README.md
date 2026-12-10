@@ -44,7 +44,7 @@ En Windows también puedes iniciar el servidor con `INICIAR.bat`. No agregues `.
 
 ### Configuración del administrador inicial
 
-No se publican credenciales de acceso en este README. Antes del primer inicio en producción, configura `INITIAL_ADMIN_USERNAME`, `INITIAL_ADMIN_NAME` y `INITIAL_ADMIN_PASSWORD` en `.env`; la contraseña debe tener al menos 16 caracteres. `INITIAL_ADMIN_EMAIL` y `INITIAL_ADMIN_PHONE` son opcionales. Guarda las credenciales de forma segura y no las incluyas en capturas, documentación ni commits.
+No se publican credenciales de acceso en este README. Antes de inicializar una base de datos nueva, configura `INITIAL_ADMIN_USERNAME`, `INITIAL_ADMIN_NAME` y `INITIAL_ADMIN_PASSWORD` en `.env`; la contraseña debe tener al menos 16 caracteres. `INITIAL_ADMIN_EMAIL` y `INITIAL_ADMIN_PHONE` son opcionales. Guarda las credenciales de forma segura y no las incluyas en capturas, documentación ni commits.
 
 ## Contenido
 
@@ -208,12 +208,12 @@ Nodemailer conserva el envío SMTP existente. Los SMS configurados con `TWILIO_A
 
 ## Configuración
 
-Copia `.env.example` a `.env` y ajusta los valores. Variables principales:
+Copia `.env.example` a `.env` y ajusta los valores. Una base de datos nueva requiere configurar `INITIAL_ADMIN_USERNAME`, `INITIAL_ADMIN_NAME` y una contraseña de al menos 16 caracteres. Variables principales:
 
 - `PORT`: puerto HTTP (predeterminado `3000`).
 - `APP_BASE_URL`: URL base usada en los enlaces de recuperación de contraseña (por ejemplo `https://turnos.ejemplo.com`). En local puede ser `http://localhost:3000`.
 - `JWT_SECRET`: clave privada para firmar tokens. Debe cambiarse antes de despliegue.
-- `INITIAL_ADMIN_USERNAME`, `INITIAL_ADMIN_NAME`, `INITIAL_ADMIN_PASSWORD`: cuenta administradora inicial; en producción la contraseña debe tener al menos 16 caracteres.
+- `INITIAL_ADMIN_USERNAME`, `INITIAL_ADMIN_NAME`, `INITIAL_ADMIN_PASSWORD`: cuenta administradora inicial; son obligatorios al inicializar una base de datos nueva y la contraseña debe tener al menos 16 caracteres.
 - `SQLSERVER_SERVER`: servidor o IP (por ejemplo `127.0.0.1`).
 - `SQLSERVER_PORT`: puerto TCP (por defecto `1433`).
 - `SQLSERVER_DATABASE`: nombre de la base (por defecto `GestorTurnos`).

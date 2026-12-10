@@ -2,6 +2,9 @@ node_modules/
 **/dist/
 backend/data/*.json
 !.gitkeep
+backend/data/_sample_horarios.xlsx
+/depurarAsignaciones.ps1
+/depurarSabado.ps1
 .env
 .env.*
 !.env.example

@@ -77,7 +77,7 @@ const employees = [
     name: "Colaborador Uno",
     firstName: "Colaborador",
     lastName: "Uno",
-    area: "Soporte General",
+    area: "Área de prueba",
     phone: "+1-202-555-0101",
     email: "colaborador.uno@example.com",
     active: true,
@@ -85,7 +85,7 @@ const employees = [
   {
     id: "e2",
     name: "Colaborador Dos",
-    area: "Soporte General",
+    area: "Área de prueba",
     phone: "+1-202-555-0102",
     email: "colaborador.dos@example.com",
     active: true,
@@ -94,13 +94,13 @@ const employees = [
 ];
 
 const settings = {
-  directoryHeader: "PERSONAL DE SISTEMAS SOPORTE TECNICO NACIONAL",
+  directoryHeader: "DIRECTORIO DE COLABORADORES",
   directoryCompany: "Empresa de prueba",
   directoryContract: "Contrato de prueba",
   directoryAfterHoursEnabled: true,
-  directoryAfterHoursLabel: "Línea única de soporte horas no hábiles",
+  directoryAfterHoursLabel: "Línea de prueba",
   directoryAfterHoursPhone: "+1-202-555-0100",
-  directoryAfterHoursSchedule: "Lunes a viernes de 6:00 pm hasta las 6:00 am del día siguiente - sábado a partir de la 1:00 pm - domingos y festivos",
+  directoryAfterHoursSchedule: "Atención de prueba de lunes a viernes",
 };
 
 const buildSheet = (overrides = {}) =>
@@ -133,16 +133,16 @@ test("buildWeeklyDirectorySheet incluye todos los compañeros (activos e inactiv
   const sheet = buildSheet();
   // título + encabezado + horas no hábiles + 3 compañeros = 6 filas
   assert.equal(sheet.rows.length, 6);
-  const edison = sheet.rows[3];
-  assert.equal(edison[0].value, "Colaborador");
-  assert.equal(edison[1].value, "Uno");
-  assert.equal(edison[3].value, "+1-202-555-0101");
-  assert.equal(edison[5].value, "colaborador.uno@example.com");
-  assert.match(edison[6].value, /Lunes de 7:30 am/);
+  const primerColaborador = sheet.rows[3];
+  assert.equal(primerColaborador[0].value, "Colaborador");
+  assert.equal(primerColaborador[1].value, "Uno");
+  assert.equal(primerColaborador[3].value, "+1-202-555-0101");
+  assert.equal(primerColaborador[5].value, "colaborador.uno@example.com");
+  assert.match(primerColaborador[6].value, /Lunes de 7:30 am/);
   // Sin firstName/lastName explícitos se divide el nombre completo.
-  const julian = sheet.rows[4];
-  assert.equal(julian[0].value, "Colaborador");
-  assert.equal(julian[1].value, "Dos");
+  const segundoColaborador = sheet.rows[4];
+  assert.equal(segundoColaborador[0].value, "Colaborador");
+  assert.equal(segundoColaborador[1].value, "Dos");
   // Inactivo también se incluye.
   const inactive = sheet.rows[5];
   assert.equal(inactive[0].value, "Inactivo");
@@ -153,12 +153,12 @@ test("buildWeeklyDirectorySheet respeta la línea de horas no hábiles configura
   const enabled = buildSheet();
   assert.equal(
     enabled.rows[2][0].value,
-    "Línea única de soporte horas no hábiles",
+    "Línea de prueba",
   );
   assert.equal(enabled.rows[2][3].value, "+1-202-555-0100");
   assert.equal(
     enabled.rows[2][5].value,
-    "Lunes a viernes de 6:00 pm hasta las 6:00 am del día siguiente - sábado a partir de la 1:00 pm - domingos y festivos",
+    "Atención de prueba de lunes a viernes",
   );
   assert.ok(enabled.merges.includes("A3:C3"));
   const disabled = buildSheet({
@@ -347,7 +347,7 @@ test("la exportación conserva la plantilla y usa el nombre solicitado", async (
   });
   assert.equal(
     buildWeeklyDirectoryFilename({ weekStart, weekEnd, company: "Empresa de prueba" }),
-    "Lineas de Atencion Soporte Técnico semana del 09 al 15 de noviembre del 2026 Empresa de prueba.xlsx",
+    "Directorio semanal del 09 al 15 de noviembre del 2026 Empresa de prueba.xlsx",
   );
 });
 
