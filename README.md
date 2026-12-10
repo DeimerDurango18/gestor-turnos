@@ -1,39 +1,61 @@
 ﻿# Gestor de Turnos
 
-Aplicación web en JavaScript para administrar empleados, configurar jornadas, asignar turnos y generar borradores de planeación rotativa de hasta 90 días. Incluye perfiles **Administrador** y **Colaborador (solo consulta)** y exportaciones compatibles con las cargas masivas de **GeoVictoria**.
+Aplicación web para administrar colaboradores, configurar jornadas y planificar turnos rotativos. Incluye generación de borradores, gestión de ausencias, reportes y exportaciones compatibles con GeoVictoria.
 
-> **Estado:** MVP funcional local v0.1.0. La aplicación persiste su estado en SQL Server usando las tablas relacionales de la base `GestorTurnos`.
+El proyecto está organizado en dos áreas principales: **backend** (API y lógica de negocio) y **frontend** (interfaz web). El backend utiliza Node.js, NestJS y SQL Server; la interfaz combina React y Vite con módulos existentes que se están migrando gradualmente.
+
+> **Estado:** MVP en desarrollo. Valida las reglas de operación y la normativa laboral con tu organización antes de usar las planificaciones como definitivas.
+
+## Funcionalidades principales
+
+- Administración de colaboradores, usuarios, jornadas y asignaciones.
+- Generación y publicación de planificaciones de hasta 90 días.
+- Solicitudes y revisión de vacaciones, permisos y otras ausencias.
+- Validación de cobertura, reportes y exportación a Excel, calendario `.ics` y GeoVictoria.
+- Notificaciones por correo SMTP y SMS con Twilio o un webhook.
+- Control de acceso por roles y persistencia en SQL Server.
 
 ## Requisitos
 
-- Node.js 20 o superior.
-- Navegador actualizado (Chrome, Edge, Firefox u Opera).
-- SQL Server con la base de datos `GestorTurnos` creada.
-- Ejecuta `npm install` para instalar las dependencias.
-- Configura la conexión en un archivo `.env` basado en `.env.example`.
+- Node.js 20 o superior y npm.
+- SQL Server accesible y una base de datos `GestorTurnos`.
+- Un navegador actualizado.
 
 ## Inicio rápido
 
-1. Abre una terminal dentro de la carpeta `gestor-turnos`.
-2. Instala dependencias y ejecuta:
+1. Abre una terminal en la raíz del proyecto.
+2. Crea tu configuración local a partir de la plantilla:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+3. Edita `.env` con los datos de conexión a SQL Server, un `JWT_SECRET` seguro y la configuración del administrador inicial.
+4. Instala dependencias e inicia la aplicación:
 
 ```bash
-npm install
+npm ci
 npm start
 ```
 
-3. Abre `http://127.0.0.1:3000`.
+5. Abre `http://127.0.0.1:3000`.
 
-En Windows también puedes ejecutar `INICIAR.bat`.
+En Windows también puedes iniciar el servidor con `INICIAR.bat`. No agregues `.env` al repositorio ni compartas sus valores.
 
-### Usuarios iniciales de demostración
+### Configuración del administrador inicial
 
-| Perfil | Usuario | Contraseña |
-|---|---|---|
-| Administrador | `admin` | `[REDACTED]` |
-| Administrador | `Colaborador de prueba` | `[REDACTED]` |
+No se publican credenciales de acceso en este README. Antes del primer inicio en producción, configura `INITIAL_ADMIN_USERNAME`, `INITIAL_ADMIN_NAME` y `INITIAL_ADMIN_PASSWORD` en `.env`; la contraseña debe tener al menos 16 caracteres. `INITIAL_ADMIN_EMAIL` y `INITIAL_ADMIN_PHONE` son opcionales. Guarda las credenciales de forma segura y no las incluyas en capturas, documentación ni commits.
 
-La primera ejecución crea un colaborador de demostración para probar la asignación y generación. Desactiva o reemplaza esos registros antes de utilizar datos reales. Cambia las contraseñas de demostración y configura `JWT_SECRET` antes de exponer el servidor en una red.
+## Contenido
+
+- [Funcionalidades implementadas](#funcionalidades-implementadas)
+- [Arquitectura](#arquitectura-actual-y-migración-gradual)
+- [Configuración](#configuración)
+- [API principal](#api-principal)
+- [SQL Server](#sql-server)
+- [Recuperación de contraseña](#recuperación-de-contraseña)
+- [Comprobación y pruebas](#comprobación)
+- [Pendientes antes de producción](#pendientes-antes-de-producción)
 
 ## Funcionalidades implementadas
 
@@ -189,8 +211,9 @@ Nodemailer conserva el envío SMTP existente. Los SMS configurados con `TWILIO_A
 Copia `.env.example` a `.env` y ajusta los valores. Variables principales:
 
 - `PORT`: puerto HTTP (predeterminado `3000`).
-- `APP_BASE_URL`: URL pública de la aplicación usada en los enlaces de recuperación de contraseña (por ejemplo `https://turnos.durangosys.com`). En local puede ser `http://localhost:3000`.
+- `APP_BASE_URL`: URL base usada en los enlaces de recuperación de contraseña (por ejemplo `https://turnos.ejemplo.com`). En local puede ser `http://localhost:3000`.
 - `JWT_SECRET`: clave privada para firmar tokens. Debe cambiarse antes de despliegue.
+- `INITIAL_ADMIN_USERNAME`, `INITIAL_ADMIN_NAME`, `INITIAL_ADMIN_PASSWORD`: cuenta administradora inicial; en producción la contraseña debe tener al menos 16 caracteres.
 - `SQLSERVER_SERVER`: servidor o IP (por ejemplo `127.0.0.1`).
 - `SQLSERVER_PORT`: puerto TCP (por defecto `1433`).
 - `SQLSERVER_DATABASE`: nombre de la base (por defecto `GestorTurnos`).
